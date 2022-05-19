@@ -148,6 +148,6 @@ Eager
 ```
 
 ## TIMM Inference BS8 TorchScript with nvFuser vs Eager - RTX3080
-TorchScript doesn't provide nvFuser with any fusion opportunities
+TorchScript doesn't provide nvFuser with any fusion opportunities. Y-axis is Eager Mode execution time / nvFuser execution time. A constant size 1 means there's no significant change in performance.
 
 ![image](https://user-images.githubusercontent.com/3709243/169396898-43c0aeb1-c605-4c2e-865a-009d2c729bac.png)
