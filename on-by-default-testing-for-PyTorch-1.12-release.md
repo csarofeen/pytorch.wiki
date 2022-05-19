@@ -1,26 +1,26 @@
 # Background
-Nvfuser is a system designed and developed by NVIDIA but it is specifically, and only, for PyTorch. Even though we maintain our separate project repo, we do sync with upstream PyTorch master repo at a roughly monthly cadence. We do realize that this workflow is not optimal and have added friction especially during release cycles. Our development team is discussing changing the workflow. At the same time, post 1.12 release, we can try to stick to a more frequent upstream push to alleviate the pain as we refactor nvfuser integration.
+Nvfuser is a system designed and developed by NVIDIA but it is specifically, and only, for PyTorch. Even though we maintain our separate project repo, we do sync with upstream PyTorch master repo at a roughly monthly cadence. We do realize that this workflow is not optimal and have added friction especially during release cycles. Our development team is discussing changing the workflow. At the same time, post 1.12 release, we can try to stick to a more frequent upstream push to alleviate the pain as we refactor nvFuser integration.
 
-In 1.12 release, we were set to sanity check on this request (https://github.com/pytorch/pytorch/issues/77709) in order to justify on-by-default for nvfuser. The motivation is to ensure that there’s no performance regression nor functional regression when we switch the default gpu fuser for TorchScript from nnc to nvfuser.
+In 1.12 release, we were set to sanity check on this request (https://github.com/pytorch/pytorch/issues/77709) in order to justify on-by-default for nvFuser. The motivation is to ensure that there’s no performance regression nor functional regression when we switch the default gpu fuser for TorchScript from NNC to nvFuser.
 
 # Objectives for on-by-default in 1.12 release:
-We are convinced that nvfuser can provide performance gain for certain workflows. We have performance gains for both training and inference workfload when utilizing nvfuser via tools like FuncTorch (AOT Autograd) on public models during our benchmarking and tuning. Some context https://github.com/rwightman/pytorch-image-models/issues/1244#issuecomment-1130075034
+We are convinced that nvFuser can provide performance gain for certain workflows. We have performance gains for both training and inference workload when utilizing nvFuser via tools like FuncTorch (AOT Autograd) on public models during our benchmarking and tuning. Some context https://github.com/rwightman/pytorch-image-models/issues/1244#issuecomment-1130075034
 
-Meanwhile we do realize that it’s hard to get big speedups with nvfuser when running with vanilla TorchScript, where autodiff and control flows block nvfuser from fusing large portion of the graph. But turning nvfuser on-by-default in TorchScript is still beneficial because it exposes nvfuser to broader use cases and tests to ensure it is up to the production standard. It also allows early adopters of next-gen systems that use TorchScript as runtime.
+Meanwhile we do realize that it’s hard to get big speedups with nvFuser when running with vanilla TorchScript, where autodiff and control flows block nvFuser from fusing large portion of the graph. But turning nvFuser on-by-default in TorchScript is still beneficial because it exposes nvFuser to broader use cases and tests to ensure it is up to the production standard. It also allows early adopters of next-gen systems that use TorchScript as runtime.
 
-# PyTorch nvfuser enablement
-We’ve been working with TorchScript team on nvfuser enablement for a few months. Here’s our planning doc: https://docs.google.com/document/d/1ZSxFC8r3uS-uUB-Vr8KCeY_iI4qo0Qf4HmWdF-8RaNk/edit#
+# PyTorch nvFuser enablement
+We’ve been working with TorchScript team on nvFuser enablement for a few months. Here’s our planning doc: https://docs.google.com/document/d/1ZSxFC8r3uS-uUB-Vr8KCeY_iI4qo0Qf4HmWdF-8RaNk/edit#
 
-We’ve been adding nvfuser tests in PyTorch master for a while. Our focus has been on OpInfo tests and Torchbench, which have exposed lots of support that were lacking and have been patched since. David(davidberard98) created this panel on pytorch github to track issues and fixes during the time: https://github.com/pytorch/pytorch/projects/30
+We’ve been adding nvFuser tests in PyTorch master for a while. Our focus has been on OpInfo tests and Torchbench, which have exposed lots of support that were lacking and have been patched since. David(davidberard98) created this panel on PyTorch github to track issues and fixes during the time: https://github.com/pytorch/pytorch/projects/30
 
-We also briefly flipped the switch to test nvfuser as default, which exposed a torchvision breakage and then have the on-by-default PR reverted in the following day. But during that time, we have not seen other breakages related to nvfuser reported.
+We also briefly flipped the switch to test nvFuser as default, which exposed a TorchVision breakage and then have the on-by-default PR reverted in the following day. But during that time, we have not seen other breakages related to nvFuser reported.
 
-In our nightly container, we benchmark nvfuser devel branch on TIMM via TorchScript as well as TorchDyanmo. We have gone through benchmarking and perf tuning nvfuser for Bert and TIMM models for nvfuser using TorchScript, TorchDynamo and FuncTorch. Further expanding test coverage for TorchScript is expensive because getting the right JIT friendly model is hard. We are hoping to improve that with on-by-default effort in upstream PyTorch.
+In our nightly container, we benchmark nvFuser devel branch on TIMM via TorchScript as well as TorchDyanmo. We have gone through benchmarking and perf tuning for Bert and TIMM models for nvFuser using TorchScript, TorchDynamo and FuncTorch. Further expanding test coverage for TorchScript is expensive because getting the right JIT friendly model is hard. We are hoping to improve that with on-by-default effort in upstream PyTorch.
 
 # Requested tests for 1.12 on-by-default flip
 ## BERT https://github.com/kevinstephano/simple_dl_models
 
-### NVFUSER Results - DGXA100-40g
+### TorchScript with nvFuser Results - DGXA100-40g
 
 ```
 + python bert_model.py --jit_script
@@ -33,7 +33,7 @@ In our nightly container, we benchmark nvfuser devel branch on TIMM via TorchScr
 >>> Eager-Time(us): 47913.626 JIT_Script-Time(us): 41916.519 JIT_Script-Speedup: 1.14
 ```
 
-### NNC Results - DGXA100-40g
+### TorchScript with NNC Results - DGXA100-40g
 
 ```
 + python bert_model.py --jit_script
@@ -52,7 +52,7 @@ Results - DGXA100-40g
 
 ### FP32 - Training Batch Size 128
 
-NVFuser
+TorchScript with nvFuser
 
 ```
     "model": "resnet18",
@@ -62,7 +62,7 @@ NVFuser
     "train_img_size": 224,
     "param_count": 11.69
 ```
-NNC
+TorchScript with NNC
 ```
     "model": "resnet18",
     "train_samples_per_sec": 2581.79,
@@ -85,7 +85,7 @@ Eager
 
 ### FP16 AMP - Training Batch Size 128
 
-NVFuser
+TorchScript with nvFuser
 ```
     "model": "resnet18",
     "train_samples_per_sec": 3781.19,
@@ -95,7 +95,7 @@ NVFuser
     "param_count": 11.69
 ```
 
-NNC
+TorchScript with NNC
 ```
     "model": "resnet18",
     "train_samples_per_sec": 3790.07,
@@ -117,7 +117,7 @@ Eager
 
 ### FP16 AMP Channels-Last - Training Batch Size 128
 
-NVFuser
+TorchScript with nvFuser
 ```
     "model": "resnet18",
     "train_samples_per_sec": 6545.12,
@@ -127,7 +127,7 @@ NVFuser
     "param_count": 11.69
 ```
 
-NNC
+TorchScript with NNC
 ```
     "model": "resnet18",
     "train_samples_per_sec": 6553.0,
@@ -147,6 +147,7 @@ Eager
     "param_count": 11.69
 ```
 
-## TIMM Inference BS8 NVFuser vs Eager - RTX3080 (no fusion!)
+## TIMM Inference BS8 TorchScript with nvFuser vs Eager - RTX3080
+TorchScript doesn't provide nvFuser with any fusion opportunities
 
 ![image](https://user-images.githubusercontent.com/3709243/169396898-43c0aeb1-c605-4c2e-865a-009d2c729bac.png)
